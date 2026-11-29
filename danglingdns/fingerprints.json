@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "fingerprints": [
+    {
+      "id": "example-service-unconfigured",
+      "provider": "Illustrative service (not a real provider)",
+      "illustrative": true,
+      "conditions": {
+        "dns_suffix": "example.invalid",
+        "status": 404,
+        "body_contains": "example service is not configured"
+      },
+      "description": "Disabled example; not a real provider signature.",
+      "enabled": false,
+      "sources": [],
+      "last_reviewed": "2026-11-29"
+    }
+  ]
+}

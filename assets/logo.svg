@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 340" role="img" aria-labelledby="title desc">
+<title id="title">DanglingDNS</title><desc id="desc">Blue shield containing DNS network nodes and a broken cyan link on a dark background</desc>
+<rect width="900" height="340" rx="28" fill="#091426"/>
+<path d="M165 38 270 78v83c0 68-43 112-105 139C103 273 60 229 60 161V78z" fill="#102b50" stroke="#3b82f6" stroke-width="8"/>
+<path d="M106 126 164 98l60 31M106 126v59l58 36 60-36v-56M164 98v60m-58 27 58-27 60 27" fill="none" stroke="#2c9ce8" stroke-width="5"/>
+<g fill="#67e8f9"><circle cx="106" cy="126" r="8"/><circle cx="164" cy="98" r="8"/><circle cx="224" cy="129" r="8"/><circle cx="106" cy="185" r="8"/><circle cx="164" cy="158" r="9"/><circle cx="224" cy="185" r="8"/><circle cx="164" cy="221" r="8"/></g>
+<path d="M143 246l-14 12a18 18 0 0 0 25 26l12-11m15-13 12-11a18 18 0 0 0-25-26l-10 9" fill="none" stroke="#67e8f9" stroke-width="7" stroke-linecap="round"/>
+<path d="m163 246-7-7m18 15 7 7" stroke="#fbbf24" stroke-width="4" stroke-linecap="round"/>
+<text x="310" y="158" fill="#e4f4ff" font-family="Arial,sans-serif" font-size="68" font-weight="700">Dangling<tspan fill="#67e8f9">DNS</tspan></text>
+<text x="313" y="206" fill="#96b5d4" font-family="Arial,sans-serif" font-size="24" letter-spacing="2">SUBDOMAIN TAKEOVER CHECKER</text>
+</svg>

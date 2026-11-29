@@ -1,0 +1,59 @@
+# Feature coverage and limitations
+
+This checklist is a guide to the implementation, not a claim that every requested feature is complete. Code references identify the main implementation; `tests/test_core.py` covers representative offline paths, not every combination.
+
+- [x] 101–108: multiple arguments; original input/source/line in results and skipped entries; UTF-8 BOM; bounded entry count; URLs and IPs rejected; normalized final dot (`cli.py`, `targets.py`).
+- [x] 109–120: mutually exclusive input sources; target counts; exact exclusions; label-boundary scope; redirect scope required; no CNAME HTTP enumeration; dry-run, normalized output, deterministic input ordering (`cli.py`, `targets.py`, `http.py`). Duplicates are counted, not individually reported.
+- [x] 121–132, 135–138: DNS type, timeout vs NXDOMAIN/empty, AA flag, ordered hops, truncation, errors, timing, optional disable, timestamps and per-target resolver-call limit (`dns.py`, `scanner.py`). The resolver-call limit is not a bound on packets emitted by the recursive resolver or OS. Resolver addresses are recorded when explicitly configured in settings; system resolver addresses are not captured.
+- [ ] 133–134, 139–140: second consistency lookup and configurable DNS cache are **unsupported**; the tool relies on the configured recursive resolver and operating system, which can cache answers. It does not infer consistency from a single query.
+- [x] 141–159: selectable schemes, GET/HEAD, configurable User-Agent, no credentials/forms/JS/cookies, target-wide request limit, redirect checks, timings, truncation, TLS downgrade/scheme blocking (`http.py`, `scanner.py`). Compressed content is rejected rather than decompressed; this deliberately avoids decompression bombs but means compressed content cannot be fingerprinted. Timing covers a full scheme check, including redirects and retries.
+- [x] 160–174: proxies are unsupported and environment settings ignored; non-global IPs blocked by default with explicit opt-in; resolved IPs pinned per connection, TLS SNI/Host retained, checked on redirects and retries; only standard ports (`http.py`). Per-host concurrency is one because normalized input hosts are deduplicated and each target is processed sequentially; redirects to a host already being scanned may run concurrently.
+- [ ] 175–176, 178–179: global rate limit, randomized delay, Retry-After handling, and maximum scan duration are **unsupported**; use conservative concurrency/delay and external scheduling. A duration limit is not promised because blocking OS name resolution cannot be reliably cancelled by the current transport.
+- [x] 177, 180: attempt counts bounded, interrupted scans marked incomplete (`http.py`, `cli.py`). In-flight requests can delay shutdown.
+- [x] 181–190, 192–198: unique IDs, schema version, optional descriptive metadata, illustrative/disabled rules, literal matching and case settings, duplicate/schema rejection, offline validation, file path/hash, no updates (`fingerprints.py`, `cli.py`). Legacy array files are accepted for compatibility. Description/source/review metadata are optional, and their factual accuracy is not verified.
+- [x] 191, 199–200: regex is not provided; negative matching tests and provider change warning (`tests/test_core.py`, README).
+- [x] 201–220: categories for findings; inconclusive observations are separately reported in DNS/error fields; confidence basis and guidance; observation timestamps and scheme; query-free reported URL, evidence limits/redaction and escaped terminal text (`scanner.py`, `dns.py`, `http.py`, `cli.py`). HTTP observation timestamp is at the beginning of a scheme check, not separately per redirect. Header evidence records names only. TLS state is per scheme check.
+- [x] 221–225, 228–238: report versions, tool/runtime/settings/UUID/UTC, atomic output with no-clobber, explicit directories, quiet output, JSONL, CSV formula escaping, evidence redaction, no stored bodies (`report.py`, `cli.py`). Machine-readable output is file-only, not stdout. Atomic no-clobber uses same-directory hard links and may fail on filesystems without hard-link support, rather than overwriting.
+- [~] 226–227: README describes main JSON/CSV fields and sample JSON; a formal machine-validated JSON Schema and exhaustive CSV field dictionary are **unsupported**.
+- [x] 239–240: offline JSON report comparison; differences labeled observations (`cli.py`). Comparison uses finding hostname/category/ID/reason, not full DNS/HTTP drift.
+- [~] 241–260: documented examples, validation, config precedence, NO_COLOR, non-TTY behavior and bounded values (`cli.py`, README). Help is not grouped by purpose; no dedicated summary-only mode; normal output includes a summary. No machine-readable stdout mode. Output path preflight cannot guarantee later writes will succeed. Unknown config keys fail rather than warn.
+- [~] 261–280: tests cover normalization, scope, invalid and duplicate handling, redirect restrictions, address filtering, retry, TLS, fingerprints, CSV, comparison and config precedence; CI tests 3.9/3.11/3.13; Ruff settings and local instructions. Dedicated end-to-end tests for actual TLS/SNI socket pinning and all exit codes are **not yet implemented**; interruption/resume is simulated in unit tests. Body cap and compressed-response rejection are tested with mocked responses. Compression is rejected, not decompressed. CI does not run Ruff.
+- [x] 281–298: README, security/contributor/conduct/changelog documents, Python ignore file, safe examples, accessible self-contained logos including monochrome.
+- [x] 299–300: MIT license and attribution documented; this checklist maps features to implementation and limitations.
+
+## Other important limitations
+
+Only illustrative fingerprints are bundled, and they are disabled. Evidence does not verify service ownership or claimability. `--allow-private` disables non-global unicast address filtering and requires separate authorization. No tool can infer authorization or distinguish all legitimate transient DNS configurations. Proxy use, custom destination ports, redirect downgrades, arbitrary response decompression, automatic discovery, resource claiming, and authenticated requests are intentionally unsupported. JSON and CSV report contents can expose internal infrastructure; protect report files.
+
+## Coverage for 1–100 and links through 550
+
+- 1–10: package/entry point, safety notice, no discovery or claiming and dependencies (`pyproject.toml`, `cli.py`, README).
+- 11–20: targets, files/stdin, IDNA, validation, deduplication and label-boundary scope (`targets.py`, `cli.py`, tests).
+- 21–30: DNS record types, CNAME analysis, errors/TTLs, resolver configuration (`dns.py`, `scanner.py`, tests).
+- 31–40: optional HTTP/HTTPS, bounded bodies, redirect checks, TLS validation/errors (`http.py`, tests).
+- 41–50: human-readable, validated, conservative custom fingerprints (`fingerprints.py`, bundled illustrative file, README).
+- 51–60: potential findings, evidence, low/medium confidence, manual verification/remediation and separate errors (`scanner.py`, `report.py`, README).
+- 61–70: thread pool, delays, caps, error handling, interruption, progress, verbosity and documented exit codes (`cli.py`, `scanner.py`).
+- 71–80: terminal, JSON/CSV, paths, times/counts, filters, color, privacy and report version (`report.py`, `cli.py`).
+- 81–90: CLI, JSON configuration/precedence, banner, exact notice and links with no requests to those links (`cli.py`).
+- 91–100: offline tests, docs, samples, original SVG, license and CI (`tests/`, README, `examples/`, `assets/`, LICENSE, `.github/`). These are broad mappings, not a claim that every subcase is exhaustively verified; see the limitations above.
+
+Coverage for the two separate 301–500 lists is in [FEATURES-301-500.md](FEATURES-301-500.md). Coverage for 501–550 follows:
+
+- [~] **501–505**: `--plan`, thread-safe logical request budget, skipped/partial/incomplete status (`cli.py`, `budget.py`, `dns.py`, `http.py`, `tests/test_planning.py`). This is **not** a wire-level request budget: OS DNS, recursive resolver retransmits and TCP connections are outside its accounting. Worker tasks may already be queued, but cannot start another budgeted request after exhaustion.
+- [x] **506–510**: optional confirmation with non-TTY fail-closed behavior, `--yes`, validated user scan ID; ID is never used in a filename (`cli.py`, tests).
+- [x] **511–520**: incremental atomic checkpoint, response-body exclusion, exact schema/tool/config/fingerprint checks, rejection with warning on changes, bounded age, origin labels, and reuse restricted to current accepted inputs/scope (`checkpoint.py`, `cli.py`, tests). File contents are trusted local input, not cryptographically authenticated; incomplete and failed observations are rescanned. Actual filesystem atomicity depends on the OS/filesystem.
+- [x] **521–527**: ASCII option and textual labels; no animation or JSON-on-stdout collision (`cli.py`, tests). ASCII mode concerns normal scan terminal output; custom report content remains Unicode.
+- [x] **528–530**: color-disabled message, argparse help and accessibility documentation (`cli.py`, README). Help wraps to terminal width, but has not been formally audited with screen readers.
+- [~] **531–539**: opt-in local JSONL events, skip/redirect/budget/start/end, verbosity, no body and deletion guidance (`audit.py`, `cli.py`, tests). There is no scan time limit to log, and no secure-erasure guarantee. Audit failures are reported; abrupt process termination can prevent an end event.
+- [~] **540**: scan errors are separate from findings, though target-provided DNS/HTTP anomalies and local/network failures are not always classified into a formal typed taxonomy.
+- [x] **541–549**: schema policy, simulated interrupted/resumed fixture, offline-plan/dry-run, scope, budget, audit/privacy and ASCII tests; dependency review checklist and release template (`README.md`, `tests/test_planning.py`, `CONTRIBUTING.md`, `RELEASE_TEMPLATE.md`). These tests use mocks and do not establish production-scale or all-platform behavior.
+- [x] **550**: this checklist plus the linked 301–500 checklist covers requested numbering through 550 while documenting unsupported work.
+
+## Coverage for 551–600
+
+- [x] **551–560**: conservative, DNS-only and HTTPS-only profiles, selection, display, metadata and precedence, with existing scope/redirect controls (`profiles.py`, `cli.py`, README, `tests/test_profiles_reviews.py`). Profile values are defaults and explicit config/CLI overrides can change their behavior.
+- [x] **561–570**: separate report-bound local review sidecars, user labels/notes and timestamps, optional JSON/HTML export without notes, incompatible-report rejection (`review.py`, `report.py`, tests). `resolved` never means scanner verification. Sidecars are not cryptographically authenticated.
+- [x] **571–580**: optional self-contained HTML with escaping, headings/table caption, print CSS, status/version and no scripts or external assets (`report.py`, tests, README). It is not a formal accessibility conformance audit.
+- [x] **581–590**: offline environment diagnostics and filtered machine-readable fingerprint listings with source/review metadata (`environment.py`, `cli.py`, tests). Output directory check creates and removes a temporary file; metadata does not prove a fingerprint is accurate.
+- [~] **591–600**: pinned development constraints and build instructions, clean-runner package/entry-point checks in CI, license/provenance/stale-fingerprint and breaking-change release checklists, and this feature mapping (`constraints-dev.txt`, workflow, CONTRIBUTING, RELEASE_TEMPLATE). Constraints are not a hash-locked, bit-reproducible supply-chain build. CI configuration is supplied but not asserted to have run on GitHub during this session.
