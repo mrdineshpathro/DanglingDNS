@@ -1,0 +1,11 @@
+{
+  "report_version": "1.0",
+  "start_time": "2026-01-01T00:00:00+00:00",
+  "end_time": "2026-01-01T00:00:01+00:00",
+  "duration_seconds": 1.0,
+  "counts": {"scanned": 1, "findings": 1, "errors": 0, "skipped": 0},
+  "interrupted": false,
+  "results": [{"hostname": "app.example.com", "dns": {"records": {}, "chain": [{"from": "app.example.com", "target": "missing.example.invalid", "ttl": 300}], "observation": "CNAME target returned NXDOMAIN"}, "http": [], "findings": [{"reason": "CNAME target returned NXDOMAIN; DNS-only observation", "confidence": "low", "evidence": ["CNAME target returned NXDOMAIN"], "dns_record": "app.example.com CNAME missing.example.invalid"}], "errors": []}],
+  "skipped": [],
+  "guidance": "Manually verify DNS and service ownership with the provider without claiming resources; remove stale records or restore the authorized configuration. Confidence is not proof of exploitability."
+}

@@ -1,0 +1,16 @@
+# Direct development tools pinned for repeatable local setup on Python 3.9+.
+dnspython==2.7.0
+pytest==8.4.2
+ruff==0.17.6
+build==1.2.2.post1
+setuptools==75.8.2
+wheel==0.45.1
+iniconfig==2.1.0
+packaging==24.2
+pluggy==1.5.0
+pygments==2.19.1
+pyproject-hooks==1.2.0
+tomli==2.2.1
+exceptiongroup==1.2.2
+typing-extensions==4.12.2
+colorama==0.4.6

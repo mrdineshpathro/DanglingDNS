@@ -1,0 +1,10 @@
+{
+  "scope": ["example.com"],
+  "dns_timeout": 3,
+  "http": true,
+  "http_timeout": 5,
+  "concurrency": 4,
+  "delay": 0.25,
+  "redirects": false,
+  "format": "json"
+}
